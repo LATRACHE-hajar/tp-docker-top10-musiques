@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Top 10 musiques</title></head>
+<body>
+  <h1>Top 10 des musiques (Apple)</h1>
+  <p id="message"></p>
+
+  <table border="1">
+    <thead><tr><th>Rang</th><th>Image</th><th>Titre</th><th>Artiste</th></tr></thead>
+    <tbody id="corps"></tbody>
+  </table>
+
+  <script>
+    const corps = document.getElementById("corps");
+    const message = document.getElementById("message");
+
+    const afficherTop10 = async () => {
+      message.textContent = "Chargement...";
+      try {
+        // fetch requête GET vers le serveur 
+        // await : pause jusqu'à la reponse puis on récupère un objet Response
+        const reponse = await fetch("/api/musiques");
+        // reponse.json() lit le texte JSON envoyé par res.json du serveur et le CONVERTIT en tableau JavaScript
+        const musiques = await reponse.json();
+
+        // En cas d'erreur, le serveur a envoyé { message: "..." }
+        if (!reponse.ok) {
+          message.textContent = musiques.message;
+          return;
+        }
+
+        corps.innerHTML = ""; // vide le tableau pour éviter les doublons
+
+        // Pour chaque musique, on construit une ligne <tr>
+        musiques.forEach((m) => {
+  const tr = document.createElement("tr");
+
+  // Colonne rang
+  const tdRang = document.createElement("td");
+  tdRang.textContent = m.rang;
+  tr.appendChild(tdRang);
+
+  // Colonne image : on crée une balise <img> dont l'attribut src est l'URL reçue
+  const tdImage = document.createElement("td");
+  const img = document.createElement("img");
+  img.src = m.image;
+  img.alt = "Pochette de " + m.titre;
+  img.width = 60;
+  tdImage.appendChild(img);
+  tr.appendChild(tdImage);
+
+  // Colonnes titre et artiste
+  [m.titre, m.artiste].forEach((valeur) => {
+    const td = document.createElement("td");
+    td.textContent = valeur;
+    tr.appendChild(td);
+  });
+
+  corps.appendChild(tr);
+});
+        message.textContent = "";
+      } catch (erreur) {
+        // Promesse rejetée (serveur arrêté, réseau coupé...)
+        message.textContent = "Erreur : " + erreur.message;
+      }
+    };
+
+    afficherTop10(); // appelé au chargement de la page
+  </script>
+</body>
+</html>
