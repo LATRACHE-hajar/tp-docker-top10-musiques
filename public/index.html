@@ -2,7 +2,12 @@
 <html lang="fr">
 <head><meta charset="UTF-8"><title>Top 10 musiques</title></head>
 <body>
-  <h1>Top 10 des musiques (Apple)</h1>
+  <h1>Top 10 des musiques</h1>
+
+  <button onclick="afficher('apple')">Apple</button>
+  <button onclick="afficher('deezer')">Deezer</button>
+  <button onclick="afficher('virtuel')">Virtuel</button>
+
   <p id="message"></p>
 
   <table border="1">
@@ -11,61 +16,40 @@
   </table>
 
   <script>
-    const corps = document.getElementById("corps");
-    const message = document.getElementById("message");
-
-    const afficherTop10 = async () => {
+    const afficher = async (provider) => {
+      const message = document.getElementById("message");
+      const corps = document.getElementById("corps");
       message.textContent = "Chargement...";
-      try {
-        // fetch requête GET vers le serveur 
-        // await : pause jusqu'à la reponse puis on récupère un objet Response
-        const reponse = await fetch("/api/musiques");
-        // reponse.json() lit le texte JSON envoyé par res.json du serveur et le CONVERTIT en tableau JavaScript
-        const musiques = await reponse.json();
+      corps.innerHTML = "";
 
-        // En cas d'erreur, le serveur a envoyé { message: "..." }
+      try {
+        const reponse = await fetch("/api/musiques/" + provider);
+
+        // reponse.json() LIT le texte JSON envoyé par res.json du serveur et le CONVERTIT en JavaScript :
+        const donnees = await reponse.json();
+
         if (!reponse.ok) {
-          message.textContent = musiques.message;
+          message.textContent = donnees.message; // ici donnees est un OBJET
           return;
         }
 
-        corps.innerHTML = ""; // vide le tableau pour éviter les doublons
-
-        // Pour chaque musique, on construit une ligne <tr>
-        musiques.forEach((m) => {
-  const tr = document.createElement("tr");
-
-  // Colonne rang
-  const tdRang = document.createElement("td");
-  tdRang.textContent = m.rang;
-  tr.appendChild(tdRang);
-
-  // Colonne image : on crée une balise <img> dont l'attribut src est l'URL reçue
-  const tdImage = document.createElement("td");
-  const img = document.createElement("img");
-  img.src = m.image;
-  img.alt = "Pochette de " + m.titre;
-  img.width = 60;
-  tdImage.appendChild(img);
-  tr.appendChild(tdImage);
-
-  // Colonnes titre et artiste
-  [m.titre, m.artiste].forEach((valeur) => {
-    const td = document.createElement("td");
-    td.textContent = valeur;
-    tr.appendChild(td);
-  });
-
-  corps.appendChild(tr);
-});
+        // ici donnees est un TABLEAU : map() crée une ligne HTML par musique
+        corps.innerHTML = donnees
+          .map((m) => `<tr>
+              <td>${m.rang}</td>
+              <td><img src="${m.image}" width="60"></td>
+              <td>${m.titre}</td>
+              <td>${m.artiste}</td>
+            </tr>`)
+          .join("");
         message.textContent = "";
       } catch (erreur) {
-        // Promesse rejetée (serveur arrêté, réseau coupé...)
+        // Promesse rejetée : serveur arrêté, réseau coupé...
         message.textContent = "Erreur : " + erreur.message;
       }
     };
 
-    afficherTop10(); // appelé au chargement de la page
+    afficher("apple"); // affichage au chargement de la page
   </script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+{
+  "morceaux": [
+    { "titre": "Nuit de Casablanca", "chanteur": "Les Étoiles du Sud" },
+    { "titre": "Vagues d'Argent", "chanteur": "Salma Noor" },
+    { "titre": "Café Gourmand", "chanteur": "Duo Soleil" },
+    { "titre": "Train de Minuit", "chanteur": "Karim et les Nomades" },
+    { "titre": "Danse sur le Toit", "chanteur": "Yasmine Lune" },
+    { "titre": "Mille Couleurs", "chanteur": "Orchestre du Port" },
+    { "titre": "Retour à Rabat", "chanteur": "Amine Laya" },
+    { "titre": "Sous la Pluie", "chanteur": "Nadia Brise" },
+    { "titre": "Horizon Bleu", "chanteur": "Les Voyageurs" },
+    { "titre": "Dernier Été", "chanteur": "Sofia Dawn" }
+  ]
+}
